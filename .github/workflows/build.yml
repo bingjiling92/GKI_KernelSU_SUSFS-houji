@@ -365,7 +365,10 @@ jobs:
       if: (contains(inputs.feature_set, 'BBG') || inputs.feature_set == 'All')
       uses: ./.github/actions/bbg
 
-    # LZ4KD removed: zram stays stock (final2)
+    - name: Apply LZ4KD/LZ4K zram algorithm (houji)
+      uses: ./.github/actions/lz4kd-houji
+      with:
+        version: ${{ inputs.version }}
 
     - name: Setup Networking
       if: contains(inputs.feature_set, 'NET') || inputs.feature_set == 'All'
@@ -440,6 +443,8 @@ jobs:
       with:
         config_list: |
           CONFIG_ZRAM=m
+          CONFIG_ZSMALLOC=m
+          CONFIG_MODULE_UNLOAD=y
           CONFIG_ZRAM_WRITEBACK=n
 
     # CAN/6LoWPAN/IEEE802154/TIPC are now built out of the kernel, but kleaf's
@@ -881,10 +886,8 @@ jobs:
       shell: bash
       run: |
         set -euo pipefail
-        # zram is now built into the kernel (CONFIG_ZRAM=y); module replacement
-        # on EROFS is neither possible nor needed. Kept as a no-op guard.
-        echo "zram built-in; skipping system_dlkm module replacement"
-        exit 0
+        # zram 保持 =m（stock GKI 模块态），需要把本次构建产出的 zram.ko
+        # 覆盖进 /system_dlkm/lib/modules，算法列表才带 lz4k/lz4kd
         AK3="${{ github.workspace }}/AnyKernel3"
         [ -d "$AK3/system_dlkm_modules" ] || { echo "no system_dlkm_modules, skip"; exit 0; }
         python3 - "$AK3/anykernel.sh" <<'PYEOF'
