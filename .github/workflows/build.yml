@@ -598,6 +598,13 @@ jobs:
         brand_name: ${{ inputs.brand_name }}
         keep_kmi: ${{ inputs.keep_kmi }}
 
+    - name: Pin Kernel Localversion (houji lz4kds)
+      shell: bash
+      run: |
+        bash "${{ github.workspace }}/.github/scripts/force-localversion.sh" "${{ github.workspace }}/kernel/common"
+        echo "--- setlocalversion tail ---"
+        tail -n 3 "${{ github.workspace }}/kernel/common/scripts/setlocalversion"
+
     - name: Remove Protected Exports
       uses: ./.github/actions/remove-protected-exports
 
