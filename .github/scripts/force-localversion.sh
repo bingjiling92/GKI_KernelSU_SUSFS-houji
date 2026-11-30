@@ -1,37 +1,46 @@
 #!/usr/bin/env bash
-# 把内核 localversion 钉成与设备现存模块 vermagic 完全一致的字符串。
-# 目的：让新编 Image 的 UTS_RELEASE == 设备 system_dlkm 模块 vermagic 的头部，
-#       使外挂/内置 zram.ko 的 vermagic 校验必然通过。
+# 把内核 UTS_RELEASE 钉成与设备现存模块 vermagic 完全一致的字符串。
+# 目标: 6.1.138-android14-11-g0c3d559bcd85-ab14529422
+#   6.1.138                 <- Makefile VERSION/PATCHLEVEL/SUBLEVEL
+#   -android14-11           <- CONFIG_LOCALVERSION
+#   -g0c3d559bcd85-ab14529422 <- scripts/setlocalversion 固定输出
 set -euo pipefail
 
-PIN="${PIN_LOCALVERSION:-6.1.138-android14-11-g0c3d559bcd85-ab14529422}"
+LOCALVER="-android14-11"
+SCMTAIL="-g0c3d559bcd85-ab14529422"
 KROOT="${1:-kernel/common}"
 
 cd "$KROOT"
 
-# 1. 清空 CONFIG_LOCALVERSION，避免二次追加
+# 1. CONFIG_LOCALVERSION 设为 -android14-11
 for f in arch/arm64/configs/gki_defconfig build.config.common build.config.constants; do
   [ -f "$f" ] || continue
-  sed -i 's/^CONFIG_LOCALVERSION=.*/CONFIG_LOCALVERSION=""/' "$f" 2>/dev/null || true
+  if grep -q '^CONFIG_LOCALVERSION=' "$f" 2>/dev/null; then
+    sed -i "s|^CONFIG_LOCALVERSION=.*|CONFIG_LOCALVERSION=\"$LOCALVER\"|" "$f"
+  fi
 done
+if [ -f .config ]; then
+  sed -i "s|^CONFIG_LOCALVERSION=.*|CONFIG_LOCALVERSION=\"$LOCALVER\"|" .config
+fi
+# Kleaf 使用 KMI 生成机制, 同步在 build.config.constants 里落一个显式值
+if [ -f build.config.constants ] && ! grep -q '^CONFIG_LOCALVERSION=' build.config.constants; then
+  printf 'CONFIG_LOCALVERSION="%s"\n' "$LOCALVER" >> build.config.constants
+fi
 
-# 2. 移除树内可能存在的 localversion-* 文件
+# 2. 清掉树内 localversion-* 文件, 避免叠加
 rm -f localversion-* 2>/dev/null || true
 
-# 3. 整体替换 scripts/setlocalversion 为固定输出
-cat > scripts/setlocalversion <<EOF
+# 3. setlocalversion 只输出固定尾段
+cat > scripts/setlocalversion <<'EOS'
 #!/bin/sh
-# pinned by CI: force-localversion.sh
-if [ -e .config ] && grep -q '^CONFIG_LOCALVERSION_AUTO=y' .config 2>/dev/null; then
-	true
-fi
+# pinned by CI: force-localversion.sh -- emit fixed scm tail only
 printf '%s' '-g0c3d559bcd85-ab14529422'
-EOF
+EOS
 chmod +x scripts/setlocalversion
 
-# 4. 同时写入 Makefile 的 LOCALVERSION 兜底（防止 setlocalversion 被别的流程覆盖）
-printf '%s' "$PIN" > .scmversion
+# 4. .scmversion 置空, 防止 scm_version 再次追加
+: > .scmversion
 
-# 5. 导出给后续步骤核对
-echo "FORCE_LOCALVERSION=$PIN" | tee -a "$GITHUB_ENV" 2>/dev/null || true
-echo "[force-localversion] pinned to: $PIN (UTS_RELEASE=$PIN)"
+echo "[force-localversion] CONFIG_LOCALVERSION=$LOCALVER"
+echo "[force-localversion] scm tail=$SCMTAIL"
+echo "[force-localversion] expect UTS_RELEASE=6.1.138$LOCALVER$SCMTAIL"
