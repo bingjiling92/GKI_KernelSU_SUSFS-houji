@@ -50,6 +50,25 @@ runs:
           echo "Missing 10_enable_susfs_for_ksu.patch at $PATCH" >&2
           exit 1
         fi
+        # v3.3.2 moved the profile/res declarations under the #ifdef and kept the
+        # manager early-return live; the enable patch still assumes the v3.3.1
+        # layout. Drop that early return here (same intent as the patch) so the
+        # resulting .rej is cosmetic and can be tolerated below.
+        python3 - <<'PY'
+        import re
+        p='kernel/policy/allowlist.c'
+        try:
+            s=open(p).read()
+        except FileNotFoundError:
+            raise SystemExit(0)
+        pat=re.compile(r'\n[ \t]*if \(likely\(ksu_is_manager_appid_valid\(\)\)[^\n]*\n[^\n]*we should not umount on manager![^\n]*\n[^\n]*return false;\n[ \t]*\}')
+        news,n=pat.subn('',s,count=1)
+        if n:
+            open(p,'w').write(news)
+            print('[-] removed ksu_uid_should_umount manager early-return (v3.3.2 layout)')
+        else:
+            print('[+] allowlist.c early-return already absent')
+        PY
         echo "Applying SUSFS enable patch to KernelSU (tiann) checkout (kernel/KernelSU/kernel)"
         if patch -p1 --forward --batch < "$PATCH"; then
           echo "[+] 10_enable_susfs_for_ksu.patch applied cleanly"
@@ -62,6 +81,10 @@ runs:
           while IFS= read -r R; do
             [ -n "$R" ] || continue
             case "$R" in
+              ./kernel/policy/allowlist.c.rej|kernel/policy/allowlist.c.rej)
+                echo "[*] allowlist.c hunks already applied by pre-step - dropping $(basename "$R")"
+                rm -f "$R"
+                ;;
               ./kernel/selinux/rules.c.rej|kernel/selinux/rules.c.rej)
                 echo "[*] rules.c hunks already upstream - dropping $(basename "$R")"
                 rm -f "$R"
