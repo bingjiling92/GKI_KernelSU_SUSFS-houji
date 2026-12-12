@@ -16,7 +16,7 @@ jobs:
       os_patch_level: "2025-06"
       keep_kmi: true
       brand_name: icecream
-      commit_mode: update
+      commit_mode: verified
       root_flavor: KernelSU
       use_susfs: true
       use_nomount: true

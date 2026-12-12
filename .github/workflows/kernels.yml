@@ -243,7 +243,7 @@ jobs:
           # 10_enable_susfs_for_ksu.patch onto this layout - it fails with 17
           # rejected hunks at the old 08a3b087 pin (run 38337419484) and
           # applies clean at 0c0fdb96. BBG is kernel-side and unaffected.
-          PIN_KERNELSU="0c0fdb960178fa12d80d6cbcfdcb6ad8be6a865d"
+          PIN_KERNELSU="fdd2012b811825045f757d6dc502707558f140f7"
           # BakaSU: fa12ffd (2026-10-11, tiann #3877 selinux_hide refactor)
           # REMOVED `struct selinux_state fake_state` from their tree, but the
           # fs patches (50_add_susfs) on 12-5.10/13-5.10/13-5.15/14-5.15/14-6.1
@@ -265,7 +265,7 @@ jobs:
             [susfs_commit_android13_5_10]="14c45388ec8cb3ca72f2ac8bf83097b9285a8418"
             [susfs_commit_android13_5_15]="bd27d727b27fc90bfbb6eaccd28060a53c473266"
             [susfs_commit_android14_5_15]="5ef83a32d707c3f750a4c154b7f3b04464f7a031"
-            [susfs_commit_android14_6_1]="5192aa2d33b381b58c1051532f9e1dfa5de6e8d3"
+            [susfs_commit_android14_6_1]="84b95fd9aa1e653a8a876ccfb7ef47cff4e47586"
             [susfs_commit_android15_6_6]="bd7d199ac87808001127e8a6d076832e2938cf0d"
             [susfs_commit_android16_6_12]="5e0b2b925865000ca7dce993ecf1d281ee312887"
           )
@@ -285,7 +285,7 @@ jobs:
             [susfs_commit_android13_5_10]="14c45388ec8cb3ca72f2ac8bf83097b9285a8418"
             [susfs_commit_android13_5_15]="bd27d727b27fc90bfbb6eaccd28060a53c473266"
             [susfs_commit_android14_5_15]="5ef83a32d707c3f750a4c154b7f3b04464f7a031"
-            [susfs_commit_android14_6_1]="5192aa2d33b381b58c1051532f9e1dfa5de6e8d3"
+            [susfs_commit_android14_6_1]="84b95fd9aa1e653a8a876ccfb7ef47cff4e47586"
             [susfs_commit_android15_6_6]="bd7d199ac87808001127e8a6d076832e2938cf0d"
             [susfs_commit_android16_6_12]="5e0b2b925865000ca7dce993ecf1d281ee312887"
           )
@@ -295,7 +295,7 @@ jobs:
             [susfs_commit_android13_5_10]="14c45388ec8cb3ca72f2ac8bf83097b9285a8418"
             [susfs_commit_android13_5_15]="bd27d727b27fc90bfbb6eaccd28060a53c473266"
             [susfs_commit_android14_5_15]="5ef83a32d707c3f750a4c154b7f3b04464f7a031"
-            [susfs_commit_android14_6_1]="5192aa2d33b381b58c1051532f9e1dfa5de6e8d3"
+            [susfs_commit_android14_6_1]="84b95fd9aa1e653a8a876ccfb7ef47cff4e47586"
             [susfs_commit_android15_6_6]="bd7d199ac87808001127e8a6d076832e2938cf0d"
             [susfs_commit_android16_6_12]="5e0b2b925865000ca7dce993ecf1d281ee312887"
           )
